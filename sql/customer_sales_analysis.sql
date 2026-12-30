@@ -9,8 +9,9 @@ FROM olist_customers;
 
 -- Q2. Total orders and delivered orders
 SELECT COUNT(*) AS total_orders,
-       SUM(order_status = 'delivered') AS delivered_orders,
-       ROUND(SUM(order_status = 'delivered') * 100 / COUNT(*), 2) AS delivered_percentage
+       COUNT(CASE WHEN order_status = 'delivered' THEN 1 END) AS delivered_orders,
+       ROUND(COUNT(CASE WHEN order_status = 'delivered' THEN 1 END) * 100 / COUNT(*), 2)
+           AS delivered_percentage
 FROM olist_orders;
 
 -- Q3. Total sales and freight
@@ -82,7 +83,7 @@ SELECT c.customer_unique_id, COUNT(o.order_id) AS total_orders
 FROM olist_customers c
 JOIN olist_orders o ON o.customer_id = c.customer_id
 GROUP BY c.customer_unique_id
-HAVING SUM(o.order_status = 'delivered') = 0;
+HAVING COUNT(CASE WHEN o.order_status = 'delivered' THEN 1 END) = 0;
 
 -- Q12. Top 5 categories by sales for each year
 WITH ranked AS (
